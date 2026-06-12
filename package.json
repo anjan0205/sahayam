@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "build:worker": "opennextjs-cloudflare",
+    "build:worker": "opennextjs-cloudflare build",
     "start": "next start",
     "lint": "eslint .",
     "seed": "node firebase/seed.js",
@@ -32,6 +32,7 @@
     "react-hot-toast": "^2.6.0",
     "react-i18next": "^17.0.8",
     "react-icons": "^5.6.0",
+    "react-is": "^19.2.7",
     "react-router-dom": "^7.15.1",
     "recharts": "^3.8.1",
     "tailwind-merge": "^2.5.4"
@@ -44,6 +45,7 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
     "autoprefixer": "^10.5.0",
+    "esbuild": "^0.28.1",
     "eslint": "^10.3.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
