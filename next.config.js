@@ -7,7 +7,8 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
-  // Required for Cloudflare Pages / next-on-pages
+  // Required for Cloudflare Pages / Static Export
+  output: 'export',
   images: {
     unoptimized: true,
   },

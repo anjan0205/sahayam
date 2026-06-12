@@ -1,11 +1,14 @@
-'use client';
+import ClientApp from './ClientApp';
 
-import dynamic from 'next/dynamic';
-
-const AppSPA = dynamic(() => import('../../App'), {
-  ssr: false,
-});
+export function generateStaticParams() {
+  return [
+    { slug: ['admin'] },
+    { slug: ['volunteer'] },
+    { slug: ['member'] },
+    { slug: ['login'] },
+  ];
+}
 
 export default function CatchAllPage() {
-  return <AppSPA />;
+  return <ClientApp />;
 }

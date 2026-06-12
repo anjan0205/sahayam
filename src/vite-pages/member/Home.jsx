@@ -208,7 +208,7 @@ export default function Home() {
         </div>
       </header>
 
-      <div className="flex flex-1 relative max-w-7xl mx-auto w-full">
+      <div className="flex flex-1 relative w-full">
         
         {/* Left Sidebar Menu (Desktop) */}
         <aside className="w-56 bg-navy-deep text-white p-5 hidden md:flex flex-col gap-2 shrink-0 border-r border-slate-805">
@@ -255,7 +255,7 @@ export default function Home() {
         </aside>
 
         {/* Main Dashboard Panel */}
-        <main className="flex-1 p-6 md:p-8 flex flex-col gap-6 overflow-y-auto pb-24 md:pb-8">
+        <main className="flex-1 p-6 md:p-8 flex flex-col gap-6 overflow-y-auto pb-24 md:pb-8 max-w-7xl mx-auto w-full">
           
           {/* Welcome Text */}
           <div>

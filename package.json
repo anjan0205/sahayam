@@ -14,7 +14,7 @@
     "prebuild": "node scripts/generate-messaging-sw.js",
     "deploy:hosting": "npm run build && firebase deploy --only hosting",
     "deploy:firebase": "npm run build && firebase deploy",
-    "deploy:cloudflare": "npm run build && npm run build:worker && npx wrangler pages deploy .open-next/assets --project-name sahayam"
+    "deploy:cloudflare": "npm run build && npx wrangler pages deploy out --project-name sahayam-portal"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.3.0",
