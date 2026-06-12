@@ -6,13 +6,15 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:worker": "opennextjs-cloudflare",
     "start": "next start",
     "lint": "eslint .",
     "seed": "node firebase/seed.js",
     "generate:sw": "node scripts/generate-messaging-sw.js",
     "prebuild": "node scripts/generate-messaging-sw.js",
     "deploy:hosting": "npm run build && firebase deploy --only hosting",
-    "deploy:firebase": "npm run build && firebase deploy"
+    "deploy:firebase": "npm run build && firebase deploy",
+    "deploy:cloudflare": "npm run build && npm run build:worker && npx wrangler pages deploy .open-next/assets --project-name sahayam"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.3.0",
@@ -36,6 +38,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@opennextjs/cloudflare": "^1.19.11",
     "@types/node": "^20.14.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
@@ -49,6 +52,7 @@
     "postcss": "^8.5.15",
     "tailwindcss": "^4.3.0",
     "typescript": "^5.6.2",
-    "vite": "^8.0.12"
+    "vite": "^8.0.12",
+    "wrangler": "^4.100.0"
   }
 }
