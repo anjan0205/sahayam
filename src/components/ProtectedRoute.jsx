@@ -15,7 +15,8 @@ export default function ProtectedRoute({ children, allowedRoles }) {
   }
 
   if (!currentUser || !userData) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    window.location.href = '/';
+    return null;
   }
 
   if (allowedRoles && !allowedRoles.includes(userData.role)) {

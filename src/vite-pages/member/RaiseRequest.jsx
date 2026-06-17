@@ -3,8 +3,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../hooks/useAuth';
 import PortalShell from '../../components/PortalShell';
-import VoiceInput from '../../components/VoiceInput';
-import { db } from '../../firebase/firebase';
+import AudioRecorder from '../../components/AudioRecorder';
+import { db, getEnv } from '../../firebase/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { autoAssignVolunteer } from '../../firebase/helpers';
 import toast from 'react-hot-toast';
@@ -19,15 +19,27 @@ export default function RaiseRequest() {
   const typeFromState = location.state?.type || 'other';
   
   const [type, setType] = useState(typeFromState);
+  const [inputMethod, setInputMethod] = useState('text'); // 'text' or 'voice'
   const [description, setDescription] = useState('');
+  const [audioBlob, setAudioBlob] = useState(null);
   const [address, setAddress] = useState(userData?.address || '');
   const [photo, setPhoto] = useState(null);
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!description.trim() || !address.trim()) {
-      toast.error('Description and address are required');
+    
+    if (inputMethod === 'text' && !description.trim()) {
+      toast.error('Please type a description');
+      return;
+    }
+    if (inputMethod === 'voice' && !audioBlob) {
+      toast.error('Please record a voice note (make sure to click Stop Recording before submitting)');
+      return;
+    }
+    
+    if (!address.trim()) {
+      toast.error('Address is required');
       return;
     }
     
@@ -45,6 +57,50 @@ export default function RaiseRequest() {
 
       const priority = type === 'emergency' ? 'emergency' : 'normal';
 
+      let voiceNoteUrl = null;
+      let transcribedText = '';
+      if (inputMethod === 'voice' && audioBlob) {
+        const apiKey = getEnv('VITE_ELEVENLABS_API_KEY');
+        if (!apiKey) {
+          throw new Error('ElevenLabs API Key is missing. Please contact the administrator.');
+        }
+
+        toast.loading('Converting voice to text...', { id: 'transcribing' });
+
+        try {
+          const file = new File([audioBlob], `voicenote_${Date.now()}.webm`, { type: audioBlob.type || 'audio/webm' });
+          const formData = new FormData();
+          formData.append('file', file);
+          formData.append('model_id', 'scribe_v2');
+
+          const response = await fetch('https://api.elevenlabs.io/v1/speech-to-text', {
+            method: 'POST',
+            headers: {
+              'xi-api-key': apiKey
+            },
+            body: formData
+          });
+
+          if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            const errMsg = errorData.detail?.message || errorData.detail || `HTTP ${response.status}`;
+            throw new Error(`Transcription failed: ${errMsg}`);
+          }
+
+          const responseData = await response.json();
+          transcribedText = responseData.text || '';
+
+          if (!transcribedText.trim()) {
+            throw new Error('Could not convert recording to text. Please speak clearly or type description.');
+          }
+
+          toast.success('Speech-to-text conversion successful!', { id: 'transcribing' });
+        } catch (err) {
+          toast.dismiss('transcribing');
+          throw err;
+        }
+      }
+
       const requestData = {
         memberId: currentUser.uid,
         memberName: userData?.name || 'Citizen',
@@ -53,7 +109,8 @@ export default function RaiseRequest() {
         longitude: userData?.longitude || null,
         type,
         priority,
-        description,
+        description: inputMethod === 'text' ? description.trim() : transcribedText.trim(),
+        voiceNoteUrl,
         photoUrl,
         status: 'pending',
         assignedVolunteerId: null,
@@ -112,22 +169,40 @@ export default function RaiseRequest() {
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Description / వివరాలు</label>
-          <div className="space-y-2">
-            <VoiceInput
-              currentValue={description}
-              onTranscriptChange={setDescription}
-              onClear={() => setDescription('')}
-            />
+          <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5">Input Method</label>
+          <div className="flex bg-slate-100 p-1 rounded-xl mb-4">
+            <button
+              type="button"
+              className={`flex-1 py-2 text-xs font-bold rounded-lg transition ${inputMethod === 'text' ? 'bg-white text-navy-deep shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+              onClick={() => setInputMethod('text')}
+            >
+              Text Description
+            </button>
+            <button
+              type="button"
+              className={`flex-1 py-2 text-xs font-bold rounded-lg transition ${inputMethod === 'voice' ? 'bg-white text-navy-deep shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+              onClick={() => setInputMethod('voice')}
+            >
+              Voice Note
+            </button>
+          </div>
+
+          {inputMethod === 'text' && (
             <textarea 
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows="4"
-              placeholder="మీ సమస్యను టైప్ చేయండి లేదా మైక్ బటన్ నొక్కి తెలుగులో మాట్లాడండి"
+              placeholder="Type your problem here..."
               className="w-full p-3 border border-slate-200 bg-slate-50/50 rounded-xl focus:ring-2 focus:ring-primary/35 focus:border-primary outline-none resize-none text-sm font-medium text-slate-800 transition"
-              required
             />
-          </div>
+          )}
+
+          {inputMethod === 'voice' && (
+            <AudioRecorder
+              onRecordingComplete={(blob) => setAudioBlob(blob)}
+              onClear={() => setAudioBlob(null)}
+            />
+          )}
         </div>
 
         <div>

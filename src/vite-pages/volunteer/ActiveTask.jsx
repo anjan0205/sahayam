@@ -183,7 +183,14 @@ export default function ActiveTask() {
             {/* Description Block */}
             <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 shadow-inner">
               <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">Request Description</p>
-              <p className="text-slate-700 font-semibold text-sm leading-relaxed">{task.description}</p>
+              {task.description && (
+                <p className="text-slate-700 font-semibold text-sm leading-relaxed mb-2">{task.description}</p>
+              )}
+              {task.voiceNoteUrl && (
+                <div className="mb-2">
+                  <audio src={task.voiceNoteUrl} controls className="w-full h-10" />
+                </div>
+              )}
               {task.photoUrl && (
                 <div className="mt-4 rounded-xl overflow-hidden border border-slate-200/85 shadow-sm">
                   <img

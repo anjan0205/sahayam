@@ -21,6 +21,13 @@ import AdminVolunteers from './vite-pages/admin/Volunteers';
 import AdminRequests from './vite-pages/admin/Requests';
 import AdminReports from './vite-pages/admin/Reports';
 
+const HardRedirect = () => {
+  React.useEffect(() => {
+    window.location.href = '/';
+  }, []);
+  return null;
+};
+
 function App() {
   return (
     <ErrorBoundary>
@@ -30,7 +37,7 @@ function App() {
           <Router>
             <Toaster position="top-center" toastOptions={{ duration: 4000 }} />
             <Routes>
-              <Route path="/login" element={<Login />} />
+              <Route path="/login" element={<HardRedirect />} />
 
               <Route
                 path="/member"
@@ -104,8 +111,8 @@ function App() {
                 <Route path="reports" element={<AdminReports />} />
               </Route>
 
-              <Route path="/" element={<Navigate to="/login" replace />} />
-              <Route path="*" element={<Navigate to="/login" replace />} />
+              <Route path="/" element={<HardRedirect />} />
+              <Route path="*" element={<HardRedirect />} />
             </Routes>
           </Router>
         </RequestProvider>

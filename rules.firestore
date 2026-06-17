@@ -18,9 +18,12 @@ service cloud.firestore {
       allow read: if isSignedIn() && (
         request.auth.uid == userId ||
         hasRole('admin') ||
-        hasRole('volunteer')
+        hasRole('volunteer') ||
+        resource.data.role == 'volunteer'
       );
-      allow create: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() && (request.auth.uid == userId || hasRole('admin'));
+
       allow update: if isSignedIn() && (
         request.auth.uid == userId ||
         hasRole('admin')

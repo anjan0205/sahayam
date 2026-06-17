@@ -240,9 +240,17 @@ export default function Feed() {
                 <p>{req.memberAddress}</p>
               </div>
 
-              <p className="text-slate-700 mb-4 text-sm font-semibold bg-slate-50/50 p-3.5 rounded-2xl border border-slate-100 leading-relaxed">
-                {req.description}
-              </p>
+              {req.description && (
+                <p className="text-slate-700 mb-4 text-sm font-semibold bg-slate-50/50 p-3.5 rounded-2xl border border-slate-100 leading-relaxed">
+                  {req.description}
+                </p>
+              )}
+
+              {req.voiceNoteUrl && (
+                <div className="mb-4">
+                  <audio src={req.voiceNoteUrl} controls className="w-full h-10" />
+                </div>
+              )}
 
               {activeTab === 'pending' || activeTab === 'emergency' ? (
                 <div className="flex gap-3 mt-4 pt-4 border-t border-slate-100">

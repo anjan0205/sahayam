@@ -4,31 +4,53 @@ service cloud.firestore {
     
     // Simplification for MVP. In production, tighten these rules based on roles.
     
-    // Helper function to check if user is logged in
     function isAuthenticated() {
       return request.auth != null;
     }
     
-    // Helper to check if user is admin (requires custom claims or fetching from users collection)
-    // For simplicity in MVP, we allow authenticated users to read/write, but restrict based on their UID where easy.
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
     
+    function isAdmin() {
+      return isAuthenticated() && getUserData().role == 'admin';
+    }
+    
+    function isVolunteer() {
+      return isAuthenticated() && getUserData().role == 'volunteer';
+    }
+
     match /users/{userId} {
-      allow read: if isAuthenticated();
-      allow write: if isAuthenticated() && request.auth.uid == userId;
-      allow create: if isAuthenticated(); // To allow creating their own document on first login
+      allow read: if isAuthenticated() && (
+        request.auth.uid == userId ||
+        isAdmin() ||
+        isVolunteer() ||
+        resource.data.role == 'volunteer'
+      );
+
+      allow update: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow create: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+
+      allow delete: if isAdmin();
     }
     
     match /volunteers/{volunteerId} {
       allow read: if isAuthenticated();
-      // Volunteers can update their own status
-      // Admins can update any
-      allow write: if isAuthenticated(); 
+      allow update: if isAuthenticated() && (request.auth.uid == volunteerId || isAdmin());
+      allow create: if isAuthenticated() && (request.auth.uid == volunteerId || isAdmin());
+      allow delete: if isAdmin();
     }
     
     match /requests/{requestId} {
       allow read: if isAuthenticated();
-      // Members can create requests. Volunteers can update them. Admins can do anything.
-      allow write: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && (
+        resource.data.memberId == request.auth.uid || 
+        resource.data.assignedVolunteerId == request.auth.uid || 
+        isAdmin() ||
+        isVolunteer()
+      );
+      allow delete: if isAdmin();
     }
   }
 }

@@ -145,7 +145,12 @@ export default function TrackRequest() {
                     <span className="inline-block px-3 py-1 bg-navy-deep text-blue-400 rounded-full text-xs font-bold uppercase tracking-wider mb-2">
                       {req.type}
                     </span>
-                    <h3 className="font-bold text-base text-slate-800 leading-snug">{req.description}</h3>
+                    {req.description && (
+                      <h3 className="font-bold text-base text-slate-800 leading-snug mb-2">{req.description}</h3>
+                    )}
+                    {req.voiceNoteUrl && (
+                      <audio src={req.voiceNoteUrl} controls className="w-full h-10 mt-2" />
+                    )}
                   </div>
                   <PriorityBadge priority={req.priority} />
                 </div>

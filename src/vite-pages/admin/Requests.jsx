@@ -189,7 +189,12 @@ export default function Requests() {
                           <span className="px-2.5 py-0.5 rounded-full text-[9px] font-bold border uppercase bg-red-50 text-red-700 border-red-100">SOS</span>
                         )}
                       </div>
-                      <div className="text-slate-600 font-semibold line-clamp-1 max-w-xs" title={req.description}>{req.description}</div>
+                      {req.description && (
+                        <div className="text-slate-600 font-semibold line-clamp-1 max-w-xs mb-1" title={req.description}>{req.description}</div>
+                      )}
+                      {req.voiceNoteUrl && (
+                        <audio src={req.voiceNoteUrl} controls className="w-48 h-8" />
+                      )}
                     </td>
                     <td className="p-4">
                       <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border capitalize ${

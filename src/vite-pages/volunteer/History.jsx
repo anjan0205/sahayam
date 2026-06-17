@@ -108,6 +108,16 @@ export default function History() {
                   <p>{req.memberAddress}</p>
                 </div>
 
+                {req.description && (
+                  <p className="text-slate-700 font-semibold text-sm leading-relaxed mb-4">{req.description}</p>
+                )}
+
+                {req.voiceNoteUrl && (
+                  <div className="mb-4">
+                    <audio src={req.voiceNoteUrl} controls className="w-full h-10" />
+                  </div>
+                )}
+
                 {req.rating ? (
                   <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between">
                     <span className="text-xs text-slate-400 font-bold uppercase tracking-wider">Rating Received:</span>

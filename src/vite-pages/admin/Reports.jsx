@@ -14,6 +14,7 @@ import {
 } from 'recharts';
 import { format, subDays, startOfDay } from 'date-fns';
 import LoadingSpinner from '../../components/LoadingSpinner';
+import { FaStar } from 'react-icons/fa';
 
 export default function Reports() {
   const [typeData, setTypeData] = useState([]);
